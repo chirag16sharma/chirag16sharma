@@ -1,0 +1,29 @@
+<svg width="400" height="156" viewBox="0 0 400 156" xmlns="http://www.w3.org/2000/svg">
+  
+  <defs>
+    <filter id="glow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="3.5" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#050814" />
+      <stop offset="100%" stop-color="#0c1224" />
+    </linearGradient>
+    <linearGradient id="border" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.65" />
+      <stop offset="100%" stop-color="#a855f7" stop-opacity="0.65" />
+    </linearGradient>
+  </defs>
+  <rect x="1.5" y="1.5" width="397" height="153" rx="14" fill="url(#bg)" stroke="url(#border)" stroke-width="1.3" />
+  <text x="24" y="28" fill="#38bdf8" font-size="9" letter-spacing="1.4" font-family="monospace">PINNED</text>
+  <text x="24" y="54" fill="#ffffff" font-size="18" font-weight="700" font-family="ui-sans-serif, system-ui, sans-serif">AstraOps</text>
+  <text x="24" y="78" fill="#94a3b8" font-size="11.5" font-family="ui-sans-serif, system-ui, sans-serif">No description provided.</text>
+  <rect x="24" y="106" width="112" height="24" rx="12" fill="#1e293b" />
+  <circle cx="38" cy="118" r="4" fill="#3b82f6" />
+  <text x="48" y="122" fill="#e2e8f0" font-size="11" font-family="monospace">Java</text>
+  <text x="150" y="122" fill="#94a3b8" font-size="11" font-family="monospace">★ 0</text>
+  <circle cx="346" cy="78" r="22" fill="none" stroke="#3b82f6" stroke-width="6" stroke-dasharray="118.34 138.23" stroke-dashoffset="-0.00" transform="rotate(-90 346 78)" /><circle cx="346" cy="78" r="22" fill="none" stroke="#f97316" stroke-width="6" stroke-dasharray="18.42 138.23" stroke-dashoffset="-118.34" transform="rotate(-90 346 78)" /><circle cx="346" cy="78" r="22" fill="none" stroke="#94a3b8" stroke-width="6" stroke-dasharray="0.85 138.23" stroke-dashoffset="-136.75" transform="rotate(-90 346 78)" /><circle cx="346" cy="78" r="22" fill="none" stroke="#4ade80" stroke-width="6" stroke-dasharray="0.63 138.23" stroke-dashoffset="-137.60" transform="rotate(-90 346 78)" />
+</svg>
