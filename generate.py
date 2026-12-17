@@ -4,6 +4,7 @@ import os
 import random
 from datetime import datetime, timezone
 import requests
+import textwrap
 
 USERNAME = "chirag16sharma"
 LINKEDIN_URL = "https://www.linkedin.com/in/chirag16sharma"
@@ -340,7 +341,7 @@ def build_galaxy_svg(data: dict) -> str:
             f'<text x="{text_x:.1f}" y="{py + 3.8:.1f}" text-anchor="{anchor}" '
             f'fill="{label_color}" font-weight="600" '
             f'font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" '
-            f'font-size="10.5" letter-spacing="0.4">{esc(label)}</text>'
+            f'font-size="10.5" letter-spacing="0.3">{esc(label)}</text>'
             f'<circle cx="{dot_x:.1f}" cy="{py + 0.5:.1f}" r="2.6" fill="{color}" />'
         )
 
@@ -424,25 +425,124 @@ def build_galaxy_svg(data: dict) -> str:
   <text x="{width - 22}" y="{height - 16}" text-anchor="end" fill="#475569" font-size="9.5" font-family="monospace">github.com/{esc(data["username"])}</text>
 </svg>"""
 
+def format_updated(iso_str: str) -> str:
+    try:
+        dt = datetime.fromisoformat(iso_str.replace("Z", "+00:00"))
+        return dt.strftime("%b %d, %Y")
+    except Exception:
+        return "Recently"
+
 
 def build_single_project_svg(repo: dict) -> str:
     lang = repo.get("language") or "Mixed"
     color = LANG_COLORS.get(lang, DEFAULT_COLOR)
-    donut = build_donut_svg(repo.get("language_bytes", {}), cx=346, cy=78)
-    badge = "PINNED" if repo["name"] in PINNED_REPOS else "FEATURED"
+    lang_bytes = repo.get("language_bytes", {})
+    total_bytes = sum(lang_bytes.values()) or 1
+    top_pct = int(round((lang_bytes.get(lang, 0) / total_bytes) * 100)) if lang_bytes else 0
 
-    return f"""<svg width="400" height="156" viewBox="0 0 400 156" xmlns="http://www.w3.org/2000/svg">
-  {shared_defs()}
-  <rect x="1.5" y="1.5" width="397" height="153" rx="14" fill="url(#bg)" stroke="url(#border)" stroke-width="1.3" />
-  <text x="24" y="28" fill="#38bdf8" font-size="9" letter-spacing="1.4" font-family="monospace">{badge}</text>
-  <text x="24" y="54" fill="#ffffff" font-size="18" font-weight="700" font-family="ui-sans-serif, system-ui, sans-serif">{esc(repo["name"])}</text>
-  <text x="24" y="78" fill="#94a3b8" font-size="11.5" font-family="ui-sans-serif, system-ui, sans-serif">{esc(truncate(repo.get("description"), 40))}</text>
-  <rect x="24" y="106" width="112" height="24" rx="12" fill="#1e293b" />
-  <circle cx="38" cy="118" r="4" fill="{color}" />
-  <text x="48" y="122" fill="#e2e8f0" font-size="11" font-family="monospace">{esc(lang)}</text>
-  <text x="150" y="122" fill="#94a3b8" font-size="11" font-family="monospace">★ {repo["stargazers_count"]}</text>
+    badge = "PINNED" if repo["name"].lower() in [p.lower() for p in PINNED_REPOS] else "FEATURED"
+    license_info = repo.get("license") or {}
+    right_tag = (license_info.get("spdx_id") or "PUBLIC").upper()
+    if right_tag == "NOASSERTION":
+        right_tag = "PUBLIC"
+
+    # Two-line wrapped description
+    raw_desc = (repo.get("description") or "No description provided.").strip()
+    lines = textwrap.wrap(raw_desc, width=38)[:2]
+    if len(textwrap.wrap(raw_desc, width=38)) > 2:
+        lines[1] = lines[1][:35].rstrip() + "…"
+    desc_svg = "".join(
+        f'<text x="24" y="{76 + i * 16}" fill="#94a3b8" font-size="11.2" '
+        f'font-family="ui-sans-serif, system-ui, sans-serif">{esc(line)}</text>'
+        for i, line in enumerate(lines)
+    )
+
+    # Up to 3 topic pills
+    topics = (repo.get("topics") or [])[:3]
+    topic_svg = []
+    tx = 24
+    for topic in topics:
+        label = topic[:14]
+        pill_w = len(label) * 6.4 + 16
+        if tx + pill_w > 275:
+            break
+        topic_svg.append(
+            f'<rect x="{tx:.1f}" y="116" width="{pill_w:.1f}" height="20" rx="10" '
+            f'fill="#0f172a" stroke="#1e293b" stroke-width="1" />'
+            f'<text x="{tx + pill_w / 2:.1f}" y="129.5" text-anchor="middle" '
+            f'fill="#cbd5e1" font-size="9.5" font-family="Courier New, Consolas, monospace">{esc(label)}</text>'
+        )
+        tx += pill_w + 6
+
+    # Mini donut + top 3 language legend on the right
+    donut = build_donut_svg(lang_bytes, cx=336, cy=78, radius=24)
+    top_3 = sorted(lang_bytes.items(), key=lambda x: -x[1])[:3]
+    legend_svg = []
+    for i, (l_name, l_bytes) in enumerate(top_3):
+        l_pct = int(round((l_bytes / total_bytes) * 100))
+        l_color = LANG_COLORS.get(l_name, DEFAULT_COLOR)
+        ly = 124 + i * 14
+        legend_svg.append(
+            f'<circle cx="298" cy="{ly - 3.5}" r="2.8" fill="{l_color}" />'
+            f'<text x="306" y="{ly}" fill="#cbd5e1" font-size="9.2" font-family="Courier New, Consolas, monospace">{esc(l_name[:9])}</text>'
+            f'<text x="378" y="{ly}" text-anchor="end" fill="#64748b" font-size="9.2" font-family="Courier New, Consolas, monospace">{l_pct}%</text>'
+        )
+
+    stars = repo.get("stargazers_count", 0)
+    forks = repo.get("forks_count", 0)
+    issues = repo.get("open_issues_count", 0)
+    updated = format_updated(repo.get("updated_at", ""))
+
+    return f"""<svg width="400" height="198" viewBox="0 0 400 198" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    @keyframes dotPulse {{
+      0%, 100% {{ opacity: 0.45; }}
+      50% {{ opacity: 1; }}
+    }}
+    .liveDot {{ animation: dotPulse 3s ease-in-out infinite; }}
+  </style>
+  <defs>
+    <linearGradient id="cardBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#050814" />
+      <stop offset="100%" stop-color="#090e1d" />
+    </linearGradient>
+    <filter id="dotGlow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="2.5" result="blur" />
+      <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+    </filter>
+  </defs>
+
+  <!-- Card shell -->
+  <rect x="1" y="1" width="398" height="196" rx="14" fill="url(#cardBg)" stroke="#232d45" stroke-width="1.2" />
+
+  <!-- Header row -->
+  <circle class="liveDot" cx="28" cy="24" r="3" fill="{color}" filter="url(#dotGlow)" />
+  <text x="38" y="27.5" fill="#64748b" font-size="9" letter-spacing="1.5" font-family="Courier New, Consolas, monospace">{badge}</text>
+  <rect x="316" y="15" width="62" height="17" rx="8.5" fill="#0f172a" stroke="#1e293b" stroke-width="1" />
+  <text x="347" y="26.5" text-anchor="middle" fill="#64748b" font-size="8.2" letter-spacing="0.8" font-family="Courier New, Consolas, monospace">{esc(right_tag[:9])}</text>
+
+  <!-- Repo title & wrapped description -->
+  <text x="24" y="54" fill="#ffffff" font-size="18" font-weight="700" font-family="Courier New, Consolas, monospace">{esc(repo["name"])}</text>
+  {desc_svg}
+
+  <!-- Topic pills -->
+  {"".join(topic_svg)}
+
+  <!-- Right-side donut & language breakdown -->
   {donut}
+  <text x="336" y="82" text-anchor="middle" fill="#e2e8f0" font-size="10.5" font-weight="700" font-family="Courier New, Consolas, monospace">{top_pct}%</text>
+  {"".join(legend_svg)}
+
+  <!-- Divider & footer stats -->
+  <line x1="24" y1="158" x2="376" y2="158" stroke="#1e293b" stroke-width="1" />
+  <circle cx="29" cy="176" r="3.5" fill="{color}" />
+  <text x="39" y="179.5" fill="#e2e8f0" font-size="10" font-family="Courier New, Consolas, monospace">{esc(lang)}</text>
+  <text x="122" y="179.5" fill="#94a3b8" font-size="10" font-family="Courier New, Consolas, monospace">★ {stars}</text>
+  <text x="166" y="179.5" fill="#94a3b8" font-size="10" font-family="Courier New, Consolas, monospace">⑂ {forks}</text>
+  <text x="208" y="179.5" fill="#94a3b8" font-size="10" font-family="Courier New, Consolas, monospace">! {issues}</text>
+  <text x="376" y="179.5" text-anchor="end" fill="#64748b" font-size="9.5" font-family="Courier New, Consolas, monospace">Updated {esc(updated)}</text>
 </svg>"""
+
 
 
 def build_stack_svg(data: dict) -> str:
