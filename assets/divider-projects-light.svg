@@ -1,0 +1,5 @@
+<svg width="820" height="32" viewBox="0 0 820 32" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="8" cy="16" r="3" fill="#9a5b2c" />
+  <text x="20" y="20" fill="#6e5443" font-size="10.5" font-weight="700" letter-spacing="2" font-family="Courier New, Consolas, monospace">BRIGHTEST STARS</text>
+  <line x1="157.0" y1="16" x2="818" y2="16" stroke="#dccbb2" stroke-width="1" />
+</svg>

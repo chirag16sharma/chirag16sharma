@@ -1,0 +1,32 @@
+<svg width="400" height="198" viewBox="0 0 400 198" xmlns="http://www.w3.org/2000/svg">
+  <style>@keyframes dotPulse { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } } .liveDot { animation: dotPulse 3s ease-in-out infinite; }</style>
+  
+  <defs>
+    <linearGradient id="cardBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#faf5ee" />
+      <stop offset="100%" stop-color="#f2e8da" />
+    </linearGradient>
+    <filter id="glow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="3" result="blur" />
+      <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+    </filter>
+  </defs>
+  <rect x="1" y="1" width="398" height="196" rx="14" fill="url(#cardBg)" stroke="#d6c3a8" stroke-width="1.2" />
+  <circle class="liveDot" cx="28" cy="24" r="3" fill="#3b82f6" filter="url(#glow)" />
+  <text x="38" y="27.5" fill="#8d725f" font-size="9" letter-spacing="1.5" font-family="Courier New, Consolas, monospace">PINNED</text>
+  <rect x="316" y="15" width="62" height="17" rx="8.5" fill="#ebe0cf" stroke="#dccbb2" stroke-width="1" />
+  <text x="347" y="26.5" text-anchor="middle" fill="#8d725f" font-size="8.2" letter-spacing="0.8" font-family="Courier New, Consolas, monospace">PUBLIC</text>
+  <text x="24" y="54" fill="#2c1e16" font-size="18" font-weight="700" font-family="Courier New, Consolas, monospace">AEGIS</text>
+  <text x="24" y="76" fill="#6e5443" font-size="11.2" font-family="ui-sans-serif, system-ui, sans-serif">Public infrastructure asset monitoring</text><text x="24" y="92" fill="#6e5443" font-size="11.2" font-family="ui-sans-serif, system-ui, sans-serif">and maintenance tracking platform.</text>
+  <rect x="24.0" y="116" width="41.6" height="20" rx="10" fill="#ebe0cf" stroke="#dccbb2" stroke-width="1" /><text x="44.8" y="129.5" text-anchor="middle" fill="#4a3528" font-size="9.5" font-family="Courier New, Consolas, monospace">java</text><rect x="71.6" y="116" width="86.4" height="20" rx="10" fill="#ebe0cf" stroke="#dccbb2" stroke-width="1" /><text x="114.8" y="129.5" text-anchor="middle" fill="#4a3528" font-size="9.5" font-family="Courier New, Consolas, monospace">spring-boot</text><rect x="164.0" y="116" width="35.2" height="20" rx="10" fill="#ebe0cf" stroke="#dccbb2" stroke-width="1" /><text x="181.6" y="129.5" text-anchor="middle" fill="#4a3528" font-size="9.5" font-family="Courier New, Consolas, monospace">sql</text>
+  <circle cx="336" cy="78" r="24" fill="none" stroke="#3b82f6" stroke-width="6" stroke-dasharray="98.02 150.80" stroke-dashoffset="-0.00" transform="rotate(-90 336 78)" /><circle cx="336" cy="78" r="24" fill="none" stroke="#2dd4bf" stroke-width="6" stroke-dasharray="30.16 150.80" stroke-dashoffset="-98.02" transform="rotate(-90 336 78)" /><circle cx="336" cy="78" r="24" fill="none" stroke="#f97316" stroke-width="6" stroke-dasharray="22.62 150.80" stroke-dashoffset="-128.18" transform="rotate(-90 336 78)" />
+  <text x="336" y="82" text-anchor="middle" fill="#4a3528" font-size="10.5" font-weight="700" font-family="Courier New, Consolas, monospace">65%</text>
+  <circle cx="298" cy="120.5" r="2.8" fill="#3b82f6" /><text x="306" y="124" fill="#4a3528" font-size="9.2" font-family="Courier New, Consolas, monospace">Java</text><text x="378" y="124" text-anchor="end" fill="#8d725f" font-size="9.2" font-family="Courier New, Consolas, monospace">65%</text><circle cx="298" cy="134.5" r="2.8" fill="#2dd4bf" /><text x="306" y="138" fill="#4a3528" font-size="9.2" font-family="Courier New, Consolas, monospace">SQL</text><text x="378" y="138" text-anchor="end" fill="#8d725f" font-size="9.2" font-family="Courier New, Consolas, monospace">20%</text><circle cx="298" cy="148.5" r="2.8" fill="#f97316" /><text x="306" y="152" fill="#4a3528" font-size="9.2" font-family="Courier New, Consolas, monospace">HTML</text><text x="378" y="152" text-anchor="end" fill="#8d725f" font-size="9.2" font-family="Courier New, Consolas, monospace">15%</text>
+  <line x1="24" y1="158" x2="376" y2="158" stroke="#dccbb2" stroke-width="1" />
+  <circle cx="29" cy="176" r="3.5" fill="#3b82f6" />
+  <text x="39" y="179.5" fill="#4a3528" font-size="10" font-family="Courier New, Consolas, monospace">Java</text>
+  <text x="122" y="179.5" fill="#6e5443" font-size="10" font-family="Courier New, Consolas, monospace">★ 0</text>
+  <text x="166" y="179.5" fill="#6e5443" font-size="10" font-family="Courier New, Consolas, monospace">⑂ 0</text>
+  <text x="208" y="179.5" fill="#6e5443" font-size="10" font-family="Courier New, Consolas, monospace">! 1</text>
+  <text x="376" y="179.5" text-anchor="end" fill="#8d725f" font-size="9.5" font-family="Courier New, Consolas, monospace">Updated Dec 05, 2026</text>
+</svg>
