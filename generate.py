@@ -339,7 +339,7 @@ def build_galaxy_svg(data: dict) -> str:
         repo_nodes.append(
             f'<text x="{text_x:.1f}" y="{py + 3.8:.1f}" text-anchor="{anchor}" '
             f'fill="{label_color}" font-size="11" font-weight="600" '
-            f'font-family="ui-sans-serif, system-ui, -apple-system, sans-serif">{esc(label)}</text>'
+            f'font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" letter-spacing="0.4"'
             f'<circle cx="{dot_x:.1f}" cy="{py + 0.5:.1f}" r="2.6" fill="{color}" />'
         )
 
