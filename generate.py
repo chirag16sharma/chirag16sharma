@@ -14,6 +14,11 @@ EMAIL = "chirag1616sharma@gmail.com"
 PINNED_REPOS = ["AEGIS", "AstraOps"]
 EXTRA_TOOLS = ["AWS", "Spring Boot", "SQL", "Node.js", "Docker", "Git", "Python", "Java"]
 
+# Ambient mode: adds idle-state motion (breathing glows, drifting specks) on top
+# of the one-shot load-in animations, so cards still feel alive after load.
+# Toggle off (set False) for a fully static, load-once render.
+AMBIENT_MODE = True
+
 # Fallback metadata used only when GitHub returns empty fields on the default branch
 REPO_OVERRIDES = {
     "aegis": {
@@ -245,9 +250,10 @@ def build_donut_svg(lang_bytes: dict, t: dict, cx: int, cy: int, radius: int = 2
         length = (count / total) * circumference
         color = LANG_COLORS.get(lang, DEFAULT_COLOR)
         segments.append(
-            f'<circle cx="{cx}" cy="{cy}" r="{radius}" fill="none" stroke="{color}" '
+            f'<circle class="donutSeg" style="--len:{circumference:.2f};--off:{-offset:.2f}" '
+            f'cx="{cx}" cy="{cy}" r="{radius}" fill="none" stroke="{color}" '
             f'stroke-width="6" stroke-dasharray="{length:.2f} {circumference:.2f}" '
-            f'stroke-dashoffset="{-offset:.2f}" transform="rotate(-90 {cx} {cy})" />'
+            f'stroke-dashoffset="{circumference:.2f}" transform="rotate(-90 {cx} {cy})" />'
         )
         offset += length
     return "".join(segments)
@@ -257,13 +263,30 @@ def build_donut_svg(lang_bytes: dict, t: dict, cx: int, cy: int, radius: int = 2
 
 def build_header_svg(t: dict) -> str:
     return f"""<svg width="820" height="122" viewBox="0 0 820 122" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    @keyframes driftA {{ 0%,100% {{ transform: translateX(0); }} 50% {{ transform: translateX(16px); }} }}
+    @keyframes driftB {{ 0%,100% {{ transform: translateX(0); }} 50% {{ transform: translateX(-14px); }} }}
+    @keyframes fadeUp {{ 0% {{ opacity: 0; transform: translateY(6px); }} 100% {{ opacity: 1; transform: translateY(0); }} }}
+    @keyframes glowBreath {{ 0%,100% {{ opacity: 0.22; transform: scale(1); }} 50% {{ opacity: 0.5; transform: scale(1.06); }} }}
+    @keyframes speck {{ 0%,100% {{ transform: translate(0,0); opacity: 0.35; }} 50% {{ transform: translate(5px,-7px); opacity: 0.85; }} }}
+    .driftA {{ animation: driftA 9s ease-in-out infinite; }}
+    .driftB {{ animation: driftB 11s ease-in-out infinite; }}
+    .fadeUp {{ opacity: 0; animation: fadeUp 0.8s ease-out forwards; }}
+    .glowBreath {{ transform-box: fill-box; transform-origin: center; animation: glowBreath 6s ease-in-out infinite; }}
+    .speck {{ animation: speck 7s ease-in-out infinite; }}
+  </style>
   {card_defs(t)}
   <rect x="1" y="1" width="818" height="120" rx="14" fill="url(#cardBg)" stroke="{t['border']}" stroke-width="1.2" />
-  <path d="M 40 120 Q 220 82 410 106 T 780 90" fill="none" stroke="{t['accent']}" stroke-opacity="0.12" stroke-width="2" />
-  <path d="M 20 26 Q 210 56 410 24 T 800 44" fill="none" stroke="{t['accent2']}" stroke-opacity="0.10" stroke-width="1.5" />
-  <text x="410" y="46" text-anchor="middle" fill="{t['text']}" font-size="30" font-weight="700" letter-spacing="0.6" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif">{esc(FULL_NAME)}</text>
-  <text x="410" y="72" text-anchor="middle" fill="{t['accent']}" font-size="11.5" letter-spacing="1.4" font-family="Courier New, Consolas, monospace">{esc(TAGLINE)}</text>
-  <text x="410" y="98" text-anchor="middle" fill="{t['text_dim']}" font-size="11" font-style="italic" font-family="Georgia, Cambria, Times New Roman, serif">“{esc(MOTTO)}”</text>
+  {'<ellipse class="glowBreath" cx="410" cy="61" rx="150" ry="40" fill="' + t['accent'] + '" opacity="0.2" filter="url(#glow)" />' if AMBIENT_MODE else ''}
+  <path class="driftA" d="M 40 120 Q 220 82 410 106 T 780 90" fill="none" stroke="{t['accent']}" stroke-opacity="0.12" stroke-width="2" />
+  <path class="driftB" d="M 20 26 Q 210 56 410 24 T 800 44" fill="none" stroke="{t['accent2']}" stroke-opacity="0.10" stroke-width="1.5" />
+  {f'''<circle class="speck" style="animation-delay:0s" cx="90" cy="30" r="1.4" fill="{t['accent']}" opacity="0.5" />
+  <circle class="speck" style="animation-delay:1.8s" cx="730" cy="24" r="1.1" fill="{t['accent2']}" opacity="0.5" />
+  <circle class="speck" style="animation-delay:3.2s" cx="660" cy="100" r="1.3" fill="{t['accent']}" opacity="0.45" />
+  <circle class="speck" style="animation-delay:4.6s" cx="110" cy="96" r="1.0" fill="{t['accent2']}" opacity="0.45" />''' if AMBIENT_MODE else ''}
+  <text class="fadeUp" style="animation-delay:0.05s" x="410" y="46" text-anchor="middle" fill="{t['text']}" font-size="30" font-weight="700" letter-spacing="0.6" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif">{esc(FULL_NAME)}</text>
+  <text class="fadeUp" style="animation-delay:0.25s" x="410" y="72" text-anchor="middle" fill="{t['accent']}" font-size="11.5" letter-spacing="1.4" font-family="Courier New, Consolas, monospace">{esc(TAGLINE)}</text>
+  <text class="fadeUp" style="animation-delay:0.45s" x="410" y="98" text-anchor="middle" fill="{t['text_dim']}" font-size="11" font-style="italic" font-family="Georgia, Cambria, Times New Roman, serif">“{esc(MOTTO)}”</text>
 </svg>"""
 
 
@@ -477,7 +500,11 @@ def build_single_project_svg(repo: dict, t: dict) -> str:
     )
 
     return f"""<svg width="400" height="198" viewBox="0 0 400 198" xmlns="http://www.w3.org/2000/svg">
-  <style>@keyframes dotPulse {{ 0%, 100% {{ opacity: 0.45; }} 50% {{ opacity: 1; }} }} .liveDot {{ animation: dotPulse 3s ease-in-out infinite; }}</style>
+  <style>
+    @keyframes dotPulse {{ 0%, 100% {{ opacity: 0.45; }} 50% {{ opacity: 1; }} }} .liveDot {{ animation: dotPulse 3s ease-in-out infinite; }}
+    @keyframes donutDraw {{ 0% {{ stroke-dashoffset: var(--len); }} 100% {{ stroke-dashoffset: var(--off); }} }}
+    .donutSeg {{ animation: donutDraw 1s ease-out forwards; }}
+  </style>
   {card_defs(t)}
   <rect x="1" y="1" width="398" height="196" rx="14" fill="url(#cardBg)" stroke="{t['border']}" stroke-width="1.2" />
   <circle class="liveDot" cx="28" cy="24" r="3" fill="{color}" filter="url(#glow)" />
@@ -521,7 +548,11 @@ def build_activity_svg(data: dict, t: dict) -> str:
                 fill = t["heat"][4]
             x = start_x + w_idx * (cell + gap)
             y = start_y + d_idx * (cell + gap)
-            grid_svg.append(f'<rect x="{x}" y="{y}" width="{cell}" height="{cell}" rx="2.5" fill="{fill}" />')
+            delay = w_idx * 0.018
+            grid_svg.append(
+                f'<rect class="cellIn" style="animation-delay:{delay:.3f}s" x="{x}" y="{y}" '
+                f'width="{cell}" height="{cell}" rx="2.5" fill="{fill}" />'
+            )
 
     legend_x = 690
     legend_svg = "".join(
@@ -530,6 +561,10 @@ def build_activity_svg(data: dict, t: dict) -> str:
     )
 
     return f"""<svg width="820" height="202" viewBox="0 0 820 202" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    @keyframes cellIn {{ 0% {{ opacity: 0; transform: scale(0.3); }} 100% {{ opacity: 1; transform: scale(1); }} }}
+    .cellIn {{ opacity: 0; transform-box: fill-box; transform-origin: center; animation: cellIn 0.45s ease-out forwards; }}
+  </style>
   {card_defs(t)}
   <rect x="1" y="1" width="818" height="200" rx="14" fill="url(#cardBg)" stroke="{t['border']}" stroke-width="1.2" />
   <text x="28" y="34" fill="{t['text']}" font-size="14" font-weight="700" font-family="Courier New, Consolas, monospace">{data["total_contributions"]} contributions in the last year</text>
@@ -553,18 +588,26 @@ def build_stack_svg(data: dict, t: dict) -> str:
         y = 48 + idx * 34
         color = LANG_COLORS.get(lang, DEFAULT_COLOR)
         filled = max(1, int(round((pct / 100) * segments)))
+        delay = idx * 0.12
         bar_rects = "".join(
-            f'<rect x="{165 + s * (seg_w + 3):.1f}" y="{y + 2}" width="{seg_w:.1f}" height="12" rx="2.5" '
+            f'<rect class="seg" style="animation-delay:{delay + s * 0.012:.3f}s" '
+            f'x="{165 + s * (seg_w + 3):.1f}" y="{y + 2}" width="{seg_w:.1f}" height="12" rx="2.5" '
             f'fill="{color if s < filled else t["surface"]}" />'
             for s in range(segments)
         )
         rows.append(
-            f'<text x="30" y="{y + 12}" fill="{t["text_body"]}" font-size="11.5" font-family="Courier New, Consolas, monospace">{esc(lang)}</text>'
+            f'<text class="rowFade" style="animation-delay:{delay:.3f}s" x="30" y="{y + 12}" fill="{t["text_body"]}" font-size="11.5" font-family="Courier New, Consolas, monospace">{esc(lang)}</text>'
             f'{bar_rects}'
-            f'<text x="790" y="{y + 12}" text-anchor="end" fill="{t["text_muted"]}" font-size="11.5" font-family="Courier New, Consolas, monospace">{pct}%</text>'
+            f'<text class="rowFade" style="animation-delay:{delay:.3f}s" x="790" y="{y + 12}" text-anchor="end" fill="{t["text_muted"]}" font-size="11.5" font-family="Courier New, Consolas, monospace">{pct}%</text>'
         )
 
     return f"""<svg width="820" height="{height}" viewBox="0 0 820 {height}" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    @keyframes segIn {{ 0% {{ opacity: 0; transform: scaleX(0); }} 100% {{ opacity: 1; transform: scaleX(1); }} }}
+    @keyframes rowIn {{ 0% {{ opacity: 0; transform: translateX(-4px); }} 100% {{ opacity: 1; transform: translateX(0); }} }}
+    .seg {{ opacity: 0; transform-box: fill-box; transform-origin: left; animation: segIn 0.4s ease-out forwards; }}
+    .rowFade {{ opacity: 0; animation: rowIn 0.5s ease-out forwards; }}
+  </style>
   {card_defs(t)}
   <rect x="1" y="1" width="818" height="{height - 2}" rx="14" fill="url(#cardBg)" stroke="{t['border']}" stroke-width="1.2" />
   <text x="30" y="30" fill="{t['text_dim']}" font-size="9.5" letter-spacing="1.6" font-family="Courier New, Consolas, monospace">LANGUAGE STACK</text>
@@ -589,9 +632,10 @@ def build_tools_svg(t: dict) -> str:
 
 def build_transmission_pill(label: str, value: str, dot_color: str, t: dict, width: int = 240) -> str:
     return f"""<svg width="{width}" height="56" viewBox="0 0 {width} 56" xmlns="http://www.w3.org/2000/svg">
+  <style>@keyframes pilseBeat {{ 0%,100% {{ opacity: 0.55; transform: scale(0.85); }} 50% {{ opacity: 1; transform: scale(1.15); }} }} .pilseBeat {{ transform-box: fill-box; transform-origin: center; animation: pilseBeat 2.4s ease-in-out infinite; }}</style>
   {card_defs(t)}
   <rect x="1" y="1" width="{width - 2}" height="54" rx="27" fill="url(#cardBg)" stroke="{t['border']}" stroke-width="1.2" />
-  <circle cx="28" cy="28" r="4.5" fill="{dot_color}" filter="url(#glow)" />
+  <circle class="pilseBeat" cx="28" cy="28" r="4.5" fill="{dot_color}" filter="url(#glow)" />
   <text x="44" y="23" fill="{t['text_dim']}" font-size="8.5" letter-spacing="1.2" font-family="Courier New, Consolas, monospace">{esc(label)}</text>
   <text x="44" y="39" fill="{t['text_body']}" font-size="11.2" font-family="Courier New, Consolas, monospace">{esc(value)}</text>
 </svg>"""
