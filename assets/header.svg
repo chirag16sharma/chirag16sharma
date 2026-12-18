@@ -1,4 +1,16 @@
 <svg width="820" height="122" viewBox="0 0 820 122" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    @keyframes driftA { 0%,100% { transform: translateX(0); } 50% { transform: translateX(16px); } }
+    @keyframes driftB { 0%,100% { transform: translateX(0); } 50% { transform: translateX(-14px); } }
+    @keyframes fadeUp { 0% { opacity: 0; transform: translateY(6px); } 100% { opacity: 1; transform: translateY(0); } }
+    @keyframes glowBreath { 0%,100% { opacity: 0.22; transform: scale(1); } 50% { opacity: 0.5; transform: scale(1.06); } }
+    @keyframes speck { 0%,100% { transform: translate(0,0); opacity: 0.35; } 50% { transform: translate(5px,-7px); opacity: 0.85; } }
+    .driftA { animation: driftA 9s ease-in-out infinite; }
+    .driftB { animation: driftB 11s ease-in-out infinite; }
+    .fadeUp { opacity: 0; animation: fadeUp 0.8s ease-out forwards; }
+    .glowBreath { transform-box: fill-box; transform-origin: center; animation: glowBreath 6s ease-in-out infinite; }
+    .speck { animation: speck 7s ease-in-out infinite; }
+  </style>
   
   <defs>
     <linearGradient id="cardBg" x1="0" y1="0" x2="1" y2="1">
@@ -11,9 +23,14 @@
     </filter>
   </defs>
   <rect x="1" y="1" width="818" height="120" rx="14" fill="url(#cardBg)" stroke="#232d45" stroke-width="1.2" />
-  <path d="M 40 120 Q 220 82 410 106 T 780 90" fill="none" stroke="#38bdf8" stroke-opacity="0.12" stroke-width="2" />
-  <path d="M 20 26 Q 210 56 410 24 T 800 44" fill="none" stroke="#a855f7" stroke-opacity="0.10" stroke-width="1.5" />
-  <text x="410" y="46" text-anchor="middle" fill="#ffffff" font-size="30" font-weight="700" letter-spacing="0.6" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif">Chirag Sharma</text>
-  <text x="410" y="72" text-anchor="middle" fill="#38bdf8" font-size="11.5" letter-spacing="1.4" font-family="Courier New, Consolas, monospace">AWS Cloud • AI/ML Systems • Full-Stack Web Development</text>
-  <text x="410" y="98" text-anchor="middle" fill="#64748b" font-size="11" font-style="italic" font-family="Georgia, Cambria, Times New Roman, serif">“Code with purpose. Build with precision. Turn every problem you see into something better.”</text>
+  <ellipse class="glowBreath" cx="410" cy="61" rx="150" ry="40" fill="#38bdf8" opacity="0.2" filter="url(#glow)" />
+  <path class="driftA" d="M 40 120 Q 220 82 410 106 T 780 90" fill="none" stroke="#38bdf8" stroke-opacity="0.12" stroke-width="2" />
+  <path class="driftB" d="M 20 26 Q 210 56 410 24 T 800 44" fill="none" stroke="#a855f7" stroke-opacity="0.10" stroke-width="1.5" />
+  <circle class="speck" style="animation-delay:0s" cx="90" cy="30" r="1.4" fill="#38bdf8" opacity="0.5" />
+  <circle class="speck" style="animation-delay:1.8s" cx="730" cy="24" r="1.1" fill="#a855f7" opacity="0.5" />
+  <circle class="speck" style="animation-delay:3.2s" cx="660" cy="100" r="1.3" fill="#38bdf8" opacity="0.45" />
+  <circle class="speck" style="animation-delay:4.6s" cx="110" cy="96" r="1.0" fill="#a855f7" opacity="0.45" />
+  <text class="fadeUp" style="animation-delay:0.05s" x="410" y="46" text-anchor="middle" fill="#ffffff" font-size="30" font-weight="700" letter-spacing="0.6" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif">Chirag Sharma</text>
+  <text class="fadeUp" style="animation-delay:0.25s" x="410" y="72" text-anchor="middle" fill="#38bdf8" font-size="11.5" letter-spacing="1.4" font-family="Courier New, Consolas, monospace">AWS Cloud • AI/ML Systems • Full-Stack Web Development</text>
+  <text class="fadeUp" style="animation-delay:0.45s" x="410" y="98" text-anchor="middle" fill="#64748b" font-size="11" font-style="italic" font-family="Georgia, Cambria, Times New Roman, serif">“Code with purpose. Build with precision. Turn every problem you see into something better.”</text>
 </svg>
